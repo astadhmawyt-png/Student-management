@@ -434,5 +434,53 @@ function finalView(){var P=fper(),f=S.fin||{},ar=S.finArc||{},ks=Object.keys(ar)
  return h+'</div>'}
 render();
 </script>
+<div id="authBox" style="position:fixed;inset:0;background:#0f3d2e;z-index:9999;display:flex;align-items:center;justify-content:center;font-family:sans-serif;direction:rtl">
+<div style="background:#fff;padding:24px;border-radius:16px;width:92%;max-width:380px;text-align:center">
+<h2>نظام الدامر الثانوية بنين</h2>
+<button onclick="showTab('t')" style="width:48%;padding:12px">دخول المعلم</button>
+<button onclick="showTab('p')" style="width:48%;padding:12px">ولي الأمر</button>
+<div id="tabT">
+<input id="phone" placeholder="رقم التلفون" style="width:100%;padding:12px;margin:8px 0">
+<input id="pass" type="password" placeholder="كلمة المرور" style="width:100%;padding:12px;margin:8px 0">
+<button onclick="loginTeacher()" style="width:100%;padding:14px;background:#0f3d2e;color:#fff;border:0;border-radius:10px">دخول / إنشاء حساب</button>
+<p style="font-size:13px">أول مرة؟ اكتب رقمك وكلمة مرور جديدة وحيتعمل حسابك</p>
+</div>
+<div id="tabP" style="display:none">
+<input id="code" placeholder="كود الطالب DAM-2026-001" style="width:100%;padding:12px;margin:8px 0;text-align:center">
+<button onclick="loginParent()" style="width:100%;padding:14px;background:#b8860b;color:#fff;border:0;border-radius:10px">عرض تقرير الطالب</button>
+</div>
+<p id="msg" style="color:red"></p>
+</div></div>
+<script>
+async function hash(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function showTab(x){tabT.style.display=x=='t'?'block':'none';tabP.style.display=x=='p'?'block':'none'}
+async function loginTeacher(){
+ let p=phone.value.trim(),w=pass.value.trim();
+ if(p.length<10||w.length<6){msg.textContent='رقم التلفون 10 أرقام وكلمة المرور 6 حروف على الأقل';return}
+ let users=JSON.parse(localStorage.getItem('teachers')||'{}'),h=await hash(w);
+ if(!users[p]){users[p]={pass:h,role:Object.keys(users).length==0?'admin':'teacher'};localStorage.setItem('teachers',JSON.stringify(users));alert('تم إنشاء حسابك، إنت '+(users[p].role=='admin'?'المدير':'معلم'))}
+ else if(users[p].pass!==h){msg.textContent='كلمة المرور غلط';return}
+ sessionStorage.setItem('user',p);sessionStorage.setItem('role',users[p].role);
+ authBox.style.display='none';
+}
+function loginParent(){
+ let c=code.value.trim().toUpperCase();
+ if(!/^DAM-2026-\d{3}$/.test(c)){msg.textContent='اكتب الكود صاح مثال DAM-2026-001';return}
+ sessionStorage.setItem('parentCode',c);sessionStorage.setItem('role','parent');
+ authBox.style.display='none';
+ document.querySelectorAll('button').forEach(b=>{if(/إضافة|تعديل|حذف|حفظ/.test(b.textContent))b.style.display='none'});
+ alert('دخلت كولي أمر للطالب '+c+' - العرض فقط');
+}
+if(sessionStorage.getItem('role'))authBox.style.display='none';
+</script>
+<script>
+authBox.style.background='linear-gradient(160deg,#0f3d2e,#14532d)';
+authBox.firstElementChild.style.background='#ede9fe';
+let t=authBox.querySelector('h2');
+t.textContent='نظام إدارة المدارس';
+t.style.color='#4c1d95';
+authBox.querySelectorAll('p').forEach(p=>p.style.color='#4c1d95');
+authBox.querySelectorAll('input').forEach(i=>{i.style.background='#ffffff';i.style.color='#111111';i.style.border='1px solid #a78bfa'});
+</script>
 </body>
 </html>
