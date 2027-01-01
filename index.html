@@ -37,6 +37,13 @@ table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:8px}th,td{
 @media print{button,input,.np{display:none!important}}
 @media print{:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#fff;--card:#fff;--tx:#111;--mu:#555;--bd:#ccc;--ac:#0f766e;--ok:#15803d;--no:#b91c1c;--wa:#b45309}body{background:#fff}.card{break-inside:avoid}}
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="متابعة الطلاب">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
 <main><div id="hd"></div><div id="app"></div></main>
@@ -452,5 +459,8 @@ render();
     moawiahk22@gmail.com
   </a>
 </footer>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(e){console.warn(e)})})}
+</script>
 </body>
 </html>
