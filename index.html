@@ -441,6 +441,35 @@ function finalView(){var P=fper(),f=S.fin||{},ar=S.finArc||{},ks=Object.keys(ar)
  return h+'</div>'}
 render();
 </script>
+<script>
+/* الأتمتة */
+var AUTO_OPEN=false;
+function autoOn(){return !S.autoOff}
+function autoToggle(c){S.autoOff=!c;save()}
+function autoArchive(){var t=today();if(!S||!autoOn()||!S.students.length)return;
+ if(S.students.every(function(s){return s.att[t]})){DAILY_DATE=iso(new Date());archiveDaily()}}
+var _setAtt=setAtt;setAtt=function(id,st){_setAtt(id,st);autoArchive()};
+function allPresent(){var t=today();S.students.forEach(function(s){if(!s.att[t])s.att[t]='h'});save();render();autoArchive()}
+function setPhone(id,v){find(id).phone=v.trim();save();render()}
+function waNum(p){p=String(p||'').replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/\D/g,'').replace(/^00/,'');return p.charAt(0)==='0'?'249'+p.slice(1):p}
+function sign(){var d=DB.school||{};return '\nإدارة '+(d.name||'المدرسة')}
+function todayMsg(s){return 'السلام عليكم ولي أمر الطالب '+s.name+'،\nنفيدكم بأن ابنكم '+(s.att[today()]==='a'?'غاب':'تأخر')+' اليوم '+iso(new Date())+'. نرجو المتابعة.'+sign()}
+function reasons(s){var r=[],ab=Object.keys(s.att).filter(function(k){return s.att[k]==='a'}).length,g=avg(s),x=sAvg(s,exs()),h=hwSt(s);
+ if(ab>=3)r.push('غياب '+ab+' أيام');if(g!==null&&g<50)r.push('معدل الدرجات '+g+'%');if(x!==null&&x<50)r.push('معدل الامتحانات '+x+'%');if(h.p!==null&&h.p<60)r.push('التزام الواجبات '+h.p+'%');return r}
+function sendRow(s,info,msg){var n=waNum(s.phone);
+ return '<div style="border-top:1px solid var(--bd);padding:8px 0"><div class="row"><b>'+esc(s.name)+'</b><span class="sm">'+info+'</span></div><div class="g" style="margin-top:6px"><input type="tel" dir="ltr" placeholder="رقم ولي الأمر" value="'+esc(s.phone||'')+'" onchange="setPhone('+s.id+',this.value)">'+(n?'<a target="_blank" rel="noopener" style="white-space:nowrap;align-self:center;color:var(--ac)" href="https://wa.me/'+n+'?text='+encodeURIComponent(msg)+'">📲 واتساب</a>':'')+'</div></div>'}
+function autoPanel(){var t=today(),un=S.students.filter(function(s){return !s.att[t]}).length,
+ ab=S.students.filter(function(s){return s.att[t]==='a'||s.att[t]==='l'}),
+ al=S.students.map(function(s){return{s:s,r:reasons(s)}}).filter(function(o){return o.r.length});
+ var h='<details class="card"'+(AUTO_OPEN?' open':'')+' ontoggle="AUTO_OPEN=this.open"><summary><b>⚡ الأتمتة</b> <span class="sm">غياب/تأخر اليوم '+ab.length+' · تنبيهات '+al.length+'</span></summary>';
+ h+='<label class="row" style="justify-content:flex-start;margin:10px 0"><input type="checkbox" style="width:auto;margin:0" '+(autoOn()?'checked':'')+' onchange="autoToggle(this.checked)"><span class="sm">أرشفة التقرير اليومي تلقائيًا عند اكتمال الحضور</span></label>';
+ if(un)h+='<p class="sm">علّم الغائبين والمتأخرين أولًا، ثم:</p><button class="p" onclick="allPresent()">✓ سجّل الباقين حاضرين ('+un+')</button>';
+ h+='<p><b>رسائل اليوم لأولياء الأمور</b></p>'+(ab.map(function(s){return sendRow(s,s.att[t]==='a'?'غائب':'متأخر',todayMsg(s))}).join('')||'<p class="sm">لا يوجد غياب أو تأخر مسجل.</p>');
+ h+='<p><b>طلاب يحتاجون متابعة</b></p>'+(al.map(function(o){var i=o.r.join('، ');return sendRow(o.s,i,'السلام عليكم ولي أمر الطالب '+o.s.name+'،\nنرجو التعاون في متابعة ابنكم: '+i+'.'+sign())}).join('')||'<p class="sm">لا توجد تنبيهات.</p>');
+ return h+'</details>'}
+var _render=render;render=function(){_render();var n=document.getElementById('n');if(S&&!V&&n)n.parentNode.insertAdjacentHTML('beforebegin',autoPanel())};
+render();
+</script>
 <footer style="
   margin: 24px 16px;
   padding: 16px;
